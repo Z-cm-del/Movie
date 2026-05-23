@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 日志存放路径 - 容器内路径 -->
+    <property name="log.path" value="/app/logs" />
+    <!-- 日志输出格式 -->
+    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n" />
+
+    <!-- 控制台输出 -->
+    <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${log.pattern}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 应用日志文件 -->
+    <appender name="file" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.path}/app.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.path}/app.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>15</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${log.pattern}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 开发环境配置 -->
+    <springProfile name="!pro">
+        <!-- 过滤器，仅显示警告和错误 -->
+        <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+            <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+                <level>WARN</level>
+            </filter>
+            <encoder>
+                <pattern>${log.pattern}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+        
+        <!-- 项目自身的日志级别 -->
+        <logger name="com.example" level="WARN" />
+        <logger name="com.example.mapper" level="WARN" />
+        
+        <!-- 完全禁止测试框架日志 -->
+        <logger name="org.springframework.test" level="OFF" />
+        <logger name="org.junit" level="OFF" />
+        <logger name="org.mockito" level="OFF" />
+        
+        <!-- 服务器日志 -->
+        <logger name="org.apache.catalina" level="OFF" />
+        <logger name="org.apache.coyote" level="OFF" />
+        <logger name="org.apache.tomcat" level="OFF" />
+        
+        <!-- 网络请求日志 -->
+        <logger name="org.apache.http" level="OFF" />
+        
+        <!-- MyBatis日志，只在特定场景开启 -->
+        <logger name="org.apache.ibatis" level="OFF" />
+        <logger name="org.mybatis" level="OFF" />
+        
+        <!-- 只有特定SQL查询才需要查看 -->
+        <logger name="jdbc.sqlonly" level="WARN" />
+        <logger name="jdbc" level="OFF" />
+        
+        <!-- 根日志级别 -->
+        <root level="ERROR">
+            <appender-ref ref="console" />
+        </root>
+    </springProfile>
+    
+    <!-- 生产环境配置 -->
+    <springProfile name="pro">
+        <!-- 完全抑制MyBatis的输出 -->
+        <logger name="org.apache.ibatis" level="OFF" />
+        <logger name="org.mybatis" level="OFF" />
+        <logger name="org.mybatis.spring" level="OFF" />
+        <logger name="com.zaxxer.hikari" level="ERROR" />
+        
+        <!-- Spring框架日志 - 显示重要信息 -->
+        <logger name="org.springframework" level="INFO" />
+        <logger name="org.springframework.web" level="INFO" />
+        <logger name="org.springframework.boot" level="INFO" />
+        <logger name="org.springframework.core" level="INFO" />
+        <logger name="org.springframework.beans" level="INFO" />
+        <logger name="org.springframework.context" level="INFO" />
+        <logger name="org.springframework.security" level="INFO" />
+
+        <!-- 仍然关闭数据库相关Spring模块日志 -->
+        <logger name="org.springframework.jdbc" level="OFF" />
+        <logger name="org.springframework.transaction" level="OFF" />
+        
+        <!-- SQL会话和事务日志 -->
+        <logger name="org.mybatis.spring.SqlSessionUtils" level="OFF" />
+        <logger name="org.mybatis.spring.transaction" level="OFF" />
+        <logger name="org.apache.ibatis.session" level="OFF" />
+        <logger name="org.apache.ibatis.logging" level="OFF" />
+        
+        <!-- Hibernate SQL日志 -->
+        <logger name="org.hibernate.SQL" level="OFF" />
+        <logger name="org.hibernate.type" level="OFF" />
+        
+        <!-- 项目自身的日志级别 -->
+        <logger name="com.example" level="INFO" />
+        <logger name="com.example.mapper" level="OFF" />
+        
+        <!-- 将所有SQL相关日志关闭 -->
+        <logger name="java.sql" level="OFF" />
+        <logger name="javax.sql" level="OFF" />
+        <logger name="jdbc" level="OFF" />
+        <logger name="jdbc.sqltiming" level="OFF" />
+        <logger name="jdbc.resultsettable" level="OFF" />
+        <logger name="jdbc.resultset" level="OFF" />
+        <logger name="jdbc.connection" level="OFF" />
+        <logger name="jdbc.audit" level="OFF" />
+        
+        <!-- 数据库连接池日志 -->
+        <logger name="com.zaxxer.hikari.pool" level="OFF" />
+        <logger name="com.mysql" level="OFF" />
+
+        <!-- 根日志级别 -->
+        <root level="WARN">
+            <appender-ref ref="console" />
+            <appender-ref ref="file" />
+        </root>
+    </springProfile>
+</configuration> 
